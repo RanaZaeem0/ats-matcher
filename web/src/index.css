@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Registered numeric custom property for GPU-friendly animated score rings */
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible circular progress ring backed by semantic <progress> */
+.progress-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 156px;
+  height: 156px;
+}
+
+progress.progress-ring {
+  appearance: none;
+  --size: 156px;
+  --thickness: 14px;
+  --track-color: #1e293b;
+  --fill-color: #6366f1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--fill-color) calc(var(--value) * 1%),
+    var(--track-color) 0
+  );
+  background-clip: border-area;
+  border: var(--thickness) solid transparent;
+  background-origin: border-box;
+  transition: --value 0s ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress.progress-ring {
+    transition-duration: 0.55s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (forced-colors: active) {
+  progress.progress-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+@supports not (background-clip: border-area) {
+  progress.progress-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
+  }
+}
+
+progress.progress-ring::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.progress-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+.progress-ring-content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Native <progress> horizontal category bars */
+progress.category-bar {
+  appearance: none;
+  border: 0 solid;
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  overflow: clip;
+  background: #1e293b;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+progress.category-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.category-bar::-webkit-progress-value {
+  background: var(--progress-bar-fill, #6366f1);
+  border-radius: 9999px;
+  transition: inline-size 0.35s ease;
+}
+
+progress.category-bar::-moz-progress-bar {
+  background: var(--progress-bar-fill, #6366f1);
+  border-radius: 9999px;
+  transition: inline-size 0.35s ease;
+}
+
+/* Post-interaction validation feedback */
+textarea:user-invalid {
+  border-color: rgb(244 63 94 / 0.8);
+}
+
+textarea:user-valid {
+  border-color: rgb(51 65 85);
+}

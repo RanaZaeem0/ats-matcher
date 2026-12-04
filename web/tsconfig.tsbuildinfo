@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/checklistexport.tsx","./src/components/keywordgappanel.tsx","./src/components/scoredashboard.tsx","./src/components/spliteditor.tsx","./src/data/samples.ts","./src/services/atsclient.ts","./src/services/documentextractor.ts","./src/store/useanalysisstore.ts","./src/types/ats.ts"],"version":"5.9.3"}
