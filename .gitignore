@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+web/node_modules/
+
+# Frontend build & TypeScript caches
+web/dist/
+web/.vite/
+dist/
+*.tsbuildinfo
+
+# Go build & test artifacts
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+
+# Vercel & environment files
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Package manager & runtime logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# macOS & IDE metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
+*.swp
+*.swo
