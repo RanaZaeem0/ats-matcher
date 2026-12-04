@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/strategy"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/strategy"
 )
 
 func TestATSReportBuilder_BuildsWeightedReportAndMarkdown(t *testing.T) {

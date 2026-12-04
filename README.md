@@ -22,7 +22,7 @@ ats-matcher/
 │   └── analyze_test.go          # HTTP validation, payload limit, & integration tests
 ├── cmd/
 │   └── server/main.go           # Optional local Go HTTP runner (:8080) for non-Vercel dev
-├── internal/
+├── pkg/
 │   ├── model/types.go           # DTOs, RoleProfile, RuleResult, ATSReport, AppError
 │   ├── tokenizer/
 │   │   ├── text.go              # Tech-aware normalization, stop-words, n-grams, Levenshtein
@@ -66,9 +66,9 @@ ats-matcher/
 
 | Pattern | Location | Justification |
 | :--- | :--- | :--- |
-| **Composite / Pipeline** | `internal/analyzer/analyzer.go` (`ConcurrentPipeline`) | Treats a collection of pluggable `Analyzer` implementations uniformly via `RunAll`, supporting runtime registration (`Add`) without modifying pipeline orchestration (Open/Closed Principle). |
-| **Strategy** | `internal/strategy/weight_strategy.go` (`WeightStrategy`) | Encapsulates interchangeable role-scoring weight tables (`SoftwareEngineeringStrategy`, `DataScienceStrategy`, `ProductManagementStrategy`) behind a single interface. |
-| **Builder** | `internal/report/builder.go` (`ATSReportBuilder`) | Separates step-by-step construction of `ATSReport` (`.WithRuleResults()`, `.WithWeightedScore()`, `.WithMissingKeywords()`, `.WithActionChecklist()`, `.Build()`) from domain rule logic. |
+| **Composite / Pipeline** | `pkg/analyzer/analyzer.go` (`ConcurrentPipeline`) | Treats a collection of pluggable `Analyzer` implementations uniformly via `RunAll`, supporting runtime registration (`Add`) without modifying pipeline orchestration (Open/Closed Principle). |
+| **Strategy** | `pkg/strategy/weight_strategy.go` (`WeightStrategy`) | Encapsulates interchangeable role-scoring weight tables (`SoftwareEngineeringStrategy`, `DataScienceStrategy`, `ProductManagementStrategy`) behind a single interface. |
+| **Builder** | `pkg/report/builder.go` (`ATSReportBuilder`) | Separates step-by-step construction of `ATSReport` (`.WithRuleResults()`, `.WithWeightedScore()`, `.WithMissingKeywords()`, `.WithActionChecklist()`, `.Build()`) from domain rule logic. |
 | **Facade** | `web/src/services/atsClient.ts` (`ATSClient`) | Hides HTTP headers, `AbortController` cancellation, and structured error decoding behind clean `analyze()` and `health()` methods. |
 | **Observer / Pub-Sub** | `web/src/store/useAnalysisStore.ts` (`AnalysisStore`) | Centralizes reactive state and notifies subscribed UI panels via `useSyncExternalStore` whenever scores, role selection, or checklist toggles change. |
 
@@ -191,11 +191,11 @@ sequenceDiagram
 
 ## 6. Two-Person Team Contribution Breakdown (SCD Project)
 
-- **Member A — Go Core, Concurrency & API (`api/`, `internal/`, `cmd/`)**
-  - Designed domain DTOs, validation bounds (50KB payload limit, min word count), and structured `AppError` responses (`internal/model`).
-  - Built tech-aware tokenizer (`C++`, `C#`, `Node.js`, `CI/CD`), stop-word filter, n-gram extractor, and bounded Levenshtein fuzzy matching (`internal/tokenizer`).
-  - Implemented `Analyzer` interface, `ConcurrentPipeline` fan-out/fan-in goroutine orchestrator with timeout & panic isolation, and all 4 rules (`internal/analyzer`).
-  - Implemented `WeightStrategy` implementations (`internal/strategy`), fluent `ATSReportBuilder` (`internal/report`), Vercel Go serverless handler (`api/analyze.go`), and full `-race` test suite.
+- **Member A — Go Core, Concurrency & API (`api/`, `pkg/`, `cmd/`)**
+  - Designed domain DTOs, validation bounds (50KB payload limit, min word count), and structured `AppError` responses (`pkg/model`).
+  - Built tech-aware tokenizer (`C++`, `C#`, `Node.js`, `CI/CD`), stop-word filter, n-gram extractor, and bounded Levenshtein fuzzy matching (`pkg/tokenizer`).
+  - Implemented `Analyzer` interface, `ConcurrentPipeline` fan-out/fan-in goroutine orchestrator with timeout & panic isolation, and all 4 rules (`pkg/analyzer`).
+  - Implemented `WeightStrategy` implementations (`pkg/strategy`), fluent `ATSReportBuilder` (`pkg/report`), Vercel Go serverless handler (`api/analyze.go`), and full `-race` test suite.
 - **Member B — Interactive Frontend, State Store & Vercel Integration (`web/`, `vercel.json`, `README.md`)**
   - Implemented `ATSClient` HTTP facade (`web/src/services/atsClient.ts`) and `AnalysisStore` Observer/Pub-Sub state manager (`web/src/store/useAnalysisStore.ts`).
   - Built `SplitEditor` with side-by-side Resume/JD panes, role-tailored sample presets, word/KB telemetry, and post-interaction validation.

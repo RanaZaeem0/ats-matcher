@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"ats-matcher/internal/model"
+	"ats-matcher/pkg/model"
 )
 
 func TestWeightStrategies_Parameterized(t *testing.T) {

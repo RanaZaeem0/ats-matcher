@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // FormatRule verifies ATS structural hygiene: contact info, standard section headers, length, and bullet structure.

@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"ats-matcher/internal/analyzer"
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/report"
-	"ats-matcher/internal/strategy"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/analyzer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/report"
+	"ats-matcher/pkg/strategy"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // Handler is the Vercel Go Serverless Function entrypoint for /api/analyze.

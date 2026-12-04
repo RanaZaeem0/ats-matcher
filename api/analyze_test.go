@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"ats-matcher/internal/model"
+	"ats-matcher/pkg/model"
 )
 
 func TestHandler_HealthAndAnalyzeValidation(t *testing.T) {

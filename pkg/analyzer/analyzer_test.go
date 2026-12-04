@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 func TestKeywordRule_TableDriven(t *testing.T) {

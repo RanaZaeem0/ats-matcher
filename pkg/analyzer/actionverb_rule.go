@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // ActionVerbRule evaluates resume bullet strength, active vs. passive phrasing, and quantified impact metrics.

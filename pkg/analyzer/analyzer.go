@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // DefaultPipelineTimeout bounds concurrent rule execution to protect serverless latency.

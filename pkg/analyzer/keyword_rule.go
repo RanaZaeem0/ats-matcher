@@ -6,8 +6,8 @@ import (
 	"math"
 	"sort"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // KeywordRule measures exact and fuzzy JD-to-resume keyword coverage and healthy keyword density.

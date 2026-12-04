@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/tokenizer"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/tokenizer"
 )
 
 // SkillGapRule identifies technical/domain hard skills required by the JD and compares them against the resume.

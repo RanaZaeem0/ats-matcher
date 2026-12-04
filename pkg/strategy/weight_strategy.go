@@ -3,7 +3,7 @@ package strategy
 import (
 	"fmt"
 
-	"ats-matcher/internal/model"
+	"ats-matcher/pkg/model"
 )
 
 // WeightStrategy defines the Strategy Pattern contract for role-specific ATS rule weighting.

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"ats-matcher/internal/model"
-	"ats-matcher/internal/strategy"
+	"ats-matcher/pkg/model"
+	"ats-matcher/pkg/strategy"
 )
 
 // ATSReportBuilder implements the Builder Pattern to construct a structured ATSReport step-by-step.
