@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Registered numeric custom property for GPU-friendly animated score rings */
+/* Registered numeric custom property for animated score rings */
 @property --value {
   syntax: '<number>';
   inherits: true;
@@ -24,16 +24,16 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 156px;
-  height: 156px;
+  width: 144px;
+  height: 144px;
 }
 
 progress.progress-ring {
   appearance: none;
-  --size: 156px;
-  --thickness: 14px;
-  --track-color: #1e293b;
-  --fill-color: #6366f1;
+  --size: 144px;
+  --thickness: 12px;
+  --track-color: #e2e8f0;
+  --fill-color: #1d4ed8;
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
@@ -49,7 +49,7 @@ progress.progress-ring {
 
 @media (prefers-reduced-motion: no-preference) {
   progress.progress-ring {
-    transition-duration: 0.55s;
+    transition-duration: 0.45s;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
@@ -96,16 +96,15 @@ progress.progress-ring::-moz-progress-bar {
   pointer-events: none;
 }
 
-/* Native <progress> horizontal category bars */
+/* Native <progress> flat horizontal category bars */
 progress.category-bar {
   appearance: none;
   border: 0 solid;
   width: 100%;
-  height: 10px;
-  border-radius: 9999px;
+  height: 8px;
+  border-radius: 4px;
   overflow: clip;
-  background: #1e293b;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+  background: #e2e8f0;
 }
 
 progress.category-bar::-webkit-progress-bar {
@@ -113,22 +112,22 @@ progress.category-bar::-webkit-progress-bar {
 }
 
 progress.category-bar::-webkit-progress-value {
-  background: var(--progress-bar-fill, #6366f1);
-  border-radius: 9999px;
-  transition: inline-size 0.35s ease;
+  background: var(--progress-bar-fill, #1d4ed8);
+  border-radius: 4px;
+  transition: inline-size 0.3s ease;
 }
 
 progress.category-bar::-moz-progress-bar {
-  background: var(--progress-bar-fill, #6366f1);
-  border-radius: 9999px;
-  transition: inline-size 0.35s ease;
+  background: var(--progress-bar-fill, #1d4ed8);
+  border-radius: 4px;
+  transition: inline-size 0.3s ease;
 }
 
 /* Post-interaction validation feedback */
 textarea:user-invalid {
-  border-color: rgb(244 63 94 / 0.8);
+  border-color: #dc2626;
 }
 
 textarea:user-valid {
-  border-color: rgb(51 65 85);
+  border-color: #cbd5e1;
 }

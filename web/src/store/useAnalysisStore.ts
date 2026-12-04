@@ -32,11 +32,18 @@ export interface AnalysisState {
 type Listener = () => void;
 
 const MAX_PAYLOAD_BYTES = 50 * 1024;
+const DEFAULT_ROLE: RoleProfile = 'SoftwareEngineering';
 
 function countWords(text: string): number {
   const trimmed = text.trim();
   if (!trimmed) return 0;
   return trimmed.split(/\s+/).length;
+}
+
+function isDefaultSampleJD(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  return Object.values(SAMPLE_JDS).some((sample) => sample.trim() === trimmed);
 }
 
 /**
@@ -46,8 +53,8 @@ function countWords(text: string): number {
 class AnalysisStore {
   private state: AnalysisState = {
     resumeText: '',
-    jobDescription: '',
-    role: 'SoftwareEngineering',
+    jobDescription: SAMPLE_JDS[DEFAULT_ROLE],
+    role: DEFAULT_ROLE,
     report: null,
     completedChecklistIds: {},
     isLoading: false,
@@ -175,12 +182,23 @@ class AnalysisStore {
 
   setRole = async (role: RoleProfile, reanalyzeIfReady = true): Promise<void> => {
     const hadReport = this.state.report !== null;
-    this.setState({ role, error: null });
+    // Automatically swap the Target Job Description to the selected role's default text
+    // unless the user uploaded or wrote a custom job description.
+    const shouldReplaceJD =
+      !this.state.uploadedFiles.jd && isDefaultSampleJD(this.state.jobDescription);
+    const nextJD = shouldReplaceJD ? SAMPLE_JDS[role] : this.state.jobDescription;
+
+    this.setState({
+      role,
+      jobDescription: nextJD,
+      error: null,
+    });
+
     if (
       reanalyzeIfReady &&
       hadReport &&
       this.state.resumeText.trim().length > 0 &&
-      this.state.jobDescription.trim().length > 0
+      nextJD.trim().length > 0
     ) {
       await this.runAnalysis(role);
     }
@@ -198,7 +216,7 @@ class AnalysisStore {
     this.activeController?.abort();
     this.setState({
       resumeText: '',
-      jobDescription: '',
+      jobDescription: SAMPLE_JDS[this.state.role],
       report: null,
       completedChecklistIds: {},
       error: null,
