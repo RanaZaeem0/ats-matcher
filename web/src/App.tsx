@@ -1,6 +1,7 @@
 import { FileSearch } from 'lucide-react';
 import { SplitEditor } from './components/SplitEditor';
 import { ScoreDashboard } from './components/ScoreDashboard';
+import { ResumeEnhancer } from './components/ResumeEnhancer';
 import { KeywordGapPanel } from './components/KeywordGapPanel';
 import { ChecklistExport } from './components/ChecklistExport';
 
@@ -33,6 +34,7 @@ export function App() {
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <SplitEditor />
         <ScoreDashboard />
+        <ResumeEnhancer />
         <KeywordGapPanel />
         <ChecklistExport />
       </main>

@@ -59,3 +59,40 @@ export interface APIErrorPayload {
     details?: string;
   };
 }
+
+export interface EnhanceAttempt {
+  iteration: number;
+  overallScore: number;
+  grade: string;
+  resumeText: string;
+  applied: boolean;
+  report: ATSReport;
+}
+
+export interface EnhanceRequest {
+  resumeText: string;
+  jobDescription: string;
+  role: RoleProfile;
+  targetScore?: number;
+  maxIterations?: number;
+}
+
+export interface EnhanceResponse {
+  originalScore: number;
+  originalGrade: string;
+  bestScore: number;
+  bestGrade: string;
+  improved: boolean;
+  targetScore: number;
+  targetReached: boolean;
+  iterations: number;
+  model: string;
+  provider: string;
+  rewrittenResume: string;
+  remainingSkills: string[];
+  remainingKeywords: string[];
+  attempts: EnhanceAttempt[];
+  original: ATSReport;
+  best: ATSReport;
+  processingTimeMs: number;
+}

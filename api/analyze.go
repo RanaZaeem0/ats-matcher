@@ -7,12 +7,9 @@ import (
 	"io"
 	"net/http"
 	"strings"
-	"time"
 
-	"ats-matcher/pkg/analyzer"
+	"ats-matcher/pkg/analysis"
 	"ats-matcher/pkg/model"
-	"ats-matcher/pkg/report"
-	"ats-matcher/pkg/strategy"
 	"ats-matcher/pkg/tokenizer"
 )
 
@@ -57,49 +54,13 @@ func handleHealth(w http.ResponseWriter) {
 }
 
 func handleAnalyze(w http.ResponseWriter, r *http.Request) {
-	start := time.Now()
-
 	req, appErr := parseAndValidateRequest(w, r)
 	if appErr != nil {
 		writeError(w, appErr.StatusCode, appErr)
 		return
 	}
 
-	strat, err := strategy.GetStrategy(req.Role)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, model.NewBadRequestError(
-			"INVALID_ROLE",
-			"Unsupported target role profile.",
-			fmt.Sprintf("Supported roles: %v", model.ValidRoles()),
-			err,
-		))
-		return
-	}
-
-	resumeDoc := tokenizer.Parse(req.ResumeText)
-	if resumeDoc.WordCount < model.MinWordCount {
-		writeError(w, http.StatusBadRequest, model.NewBadRequestError(
-			"RESUME_TOO_SHORT",
-			fmt.Sprintf("Resume must contain at least %d meaningful words.", model.MinWordCount),
-			fmt.Sprintf("Received %d word(s).", resumeDoc.WordCount),
-			model.ErrMinWordCount,
-		))
-		return
-	}
-
-	jdDoc := tokenizer.Parse(req.JobDescription)
-	if jdDoc.WordCount < model.MinWordCount {
-		writeError(w, http.StatusBadRequest, model.NewBadRequestError(
-			"JD_TOO_SHORT",
-			fmt.Sprintf("Job description must contain at least %d meaningful words.", model.MinWordCount),
-			fmt.Sprintf("Received %d word(s).", jdDoc.WordCount),
-			model.ErrMinWordCount,
-		))
-		return
-	}
-
-	pipeline := analyzer.NewDefaultPipeline()
-	results, err := pipeline.RunAll(r.Context(), resumeDoc, jdDoc)
+	atsReport, err := analysis.AnalyzeText(r.Context(), req.Role, req.ResumeText, req.JobDescription)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, &model.AppError{
 			Code:       "PIPELINE_FAILURE",
@@ -111,31 +72,13 @@ func handleAnalyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	elapsedMs := time.Since(start).Milliseconds()
-	atsReport, err := report.NewATSReportBuilder(req.Role).
-		WithRuleResults(results).
-		WithWeightedScore(strat).
-		WithMissingKeywords().
-		WithActionChecklist().
-		WithProcessingTime(elapsedMs).
-		Build()
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, &model.AppError{
-			Code:       "REPORT_BUILD_FAILURE",
-			Message:    "Failed to assemble ATS report.",
-			Details:    err.Error(),
-			StatusCode: http.StatusInternalServerError,
-			Err:        err,
-		})
-		return
-	}
-
 	writeJSON(w, http.StatusOK, atsReport)
 }
 
-func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.AnalyzeRequest, *model.AppError) {
+// readJSONBody enforces the payload limit and decodes the body into out.
+func readJSONBody(w http.ResponseWriter, r *http.Request, out any) *model.AppError {
 	if r.Body == nil {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+		return model.NewBadRequestError(
 			"EMPTY_BODY",
 			"Request body cannot be empty.",
 			"Send a JSON payload with resumeText, jobDescription, and role.",
@@ -150,14 +93,14 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 	if err != nil {
 		var maxBytesErr *http.MaxBytesError
 		if errors.As(err, &maxBytesErr) {
-			return model.AnalyzeRequest{}, model.NewBadRequestError(
+			return model.NewBadRequestError(
 				"PAYLOAD_TOO_LARGE",
 				fmt.Sprintf("Request payload exceeds maximum limit of %d KB.", model.MaxPayloadBytes/1024),
 				"Shorten the resume or job description text and try again.",
 				model.ErrPayloadTooLarge,
 			)
 		}
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+		return model.NewBadRequestError(
 			"READ_ERROR",
 			"Unable to read request body.",
 			err.Error(),
@@ -166,7 +109,7 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 	}
 
 	if len(strings.TrimSpace(string(bodyBytes))) == 0 {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+		return model.NewBadRequestError(
 			"EMPTY_BODY",
 			"Request body cannot be empty.",
 			"Send a JSON payload with resumeText, jobDescription, and role.",
@@ -174,18 +117,21 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 		)
 	}
 
-	var req model.AnalyzeRequest
-	if err := json.Unmarshal(bodyBytes, &req); err != nil {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+	if err := json.Unmarshal(bodyBytes, out); err != nil {
+		return model.NewBadRequestError(
 			"INVALID_JSON",
 			"Malformed JSON payload.",
 			err.Error(),
 			model.ErrInvalidJSON,
 		)
 	}
+	return nil
+}
 
-	if strings.TrimSpace(req.ResumeText) == "" {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+// validateAnalysisInputs checks the shared resume/JD/role constraints.
+func validateAnalysisInputs(resumeText, jobDescription string, role model.RoleProfile) *model.AppError {
+	if strings.TrimSpace(resumeText) == "" {
+		return model.NewBadRequestError(
 			"EMPTY_RESUME",
 			"Resume text is required.",
 			"Paste your resume text before running analysis.",
@@ -193,8 +139,8 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 		)
 	}
 
-	if strings.TrimSpace(req.JobDescription) == "" {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+	if strings.TrimSpace(jobDescription) == "" {
+		return model.NewBadRequestError(
 			"EMPTY_JOB_DESCRIPTION",
 			"Job description text is required.",
 			"Paste the target job description before running analysis.",
@@ -202,8 +148,8 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 		)
 	}
 
-	if strings.TrimSpace(string(req.Role)) == "" || !model.IsValidRole(req.Role) {
-		return model.AnalyzeRequest{}, model.NewBadRequestError(
+	if strings.TrimSpace(string(role)) == "" || !model.IsValidRole(role) {
+		return model.NewBadRequestError(
 			"INVALID_ROLE",
 			"A valid target role profile is required.",
 			fmt.Sprintf("Supported roles: %v", model.ValidRoles()),
@@ -211,6 +157,36 @@ func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.Anal
 		)
 	}
 
+	resumeDoc := tokenizer.Parse(resumeText)
+	if resumeDoc.WordCount < model.MinWordCount {
+		return model.NewBadRequestError(
+			"RESUME_TOO_SHORT",
+			fmt.Sprintf("Resume must contain at least %d meaningful words.", model.MinWordCount),
+			fmt.Sprintf("Received %d word(s).", resumeDoc.WordCount),
+			model.ErrMinWordCount,
+		)
+	}
+
+	if jdDoc := tokenizer.Parse(jobDescription); jdDoc.WordCount < model.MinWordCount {
+		return model.NewBadRequestError(
+			"JD_TOO_SHORT",
+			fmt.Sprintf("Job description must contain at least %d meaningful words.", model.MinWordCount),
+			fmt.Sprintf("Received %d word(s).", jdDoc.WordCount),
+			model.ErrMinWordCount,
+		)
+	}
+
+	return nil
+}
+
+func parseAndValidateRequest(w http.ResponseWriter, r *http.Request) (model.AnalyzeRequest, *model.AppError) {
+	var req model.AnalyzeRequest
+	if appErr := readJSONBody(w, r, &req); appErr != nil {
+		return model.AnalyzeRequest{}, appErr
+	}
+	if appErr := validateAnalysisInputs(req.ResumeText, req.JobDescription, req.Role); appErr != nil {
+		return model.AnalyzeRequest{}, appErr
+	}
 	return req, nil
 }
 

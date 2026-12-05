@@ -5,7 +5,7 @@ import {
   extractTextFromFile,
 } from '../services/documentExtractor';
 import { SAMPLE_JDS, SAMPLE_RESUMES } from '../data/samples';
-import type { ATSReport, RoleProfile } from '../types/ats';
+import type { ATSReport, EnhanceResponse, RoleProfile } from '../types/ats';
 
 export interface UploadedFileMeta {
   name: string;
@@ -20,6 +20,8 @@ export interface AnalysisState {
   report: ATSReport | null;
   completedChecklistIds: Record<string, boolean>;
   isLoading: boolean;
+  isEnhancing: boolean;
+  enhanceResult: EnhanceResponse | null;
   extractingTarget: 'resume' | 'jd' | null;
   uploadedFiles: {
     resume?: UploadedFileMeta;
@@ -58,6 +60,8 @@ class AnalysisStore {
     report: null,
     completedChecklistIds: {},
     isLoading: false,
+    isEnhancing: false,
+    enhanceResult: null,
     extractingTarget: null,
     uploadedFiles: {},
     error: null,
@@ -66,6 +70,7 @@ class AnalysisStore {
 
   private listeners = new Set<Listener>();
   private activeController: AbortController | null = null;
+  private enhanceController: AbortController | null = null;
 
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
@@ -87,6 +92,7 @@ class AnalysisStore {
     this.setState({
       resumeText,
       uploadedFiles: { ...this.state.uploadedFiles, resume: undefined },
+      enhanceResult: null,
       error: null,
     });
   };
@@ -95,6 +101,7 @@ class AnalysisStore {
     this.setState({
       jobDescription,
       uploadedFiles: { ...this.state.uploadedFiles, jd: undefined },
+      enhanceResult: null,
       error: null,
     });
   };
@@ -214,6 +221,7 @@ class AnalysisStore {
 
   clearAll = (): void => {
     this.activeController?.abort();
+    this.enhanceController?.abort();
     this.setState({
       resumeText: '',
       jobDescription: SAMPLE_JDS[this.state.role],
@@ -221,6 +229,8 @@ class AnalysisStore {
       completedChecklistIds: {},
       error: null,
       isLoading: false,
+      isEnhancing: false,
+      enhanceResult: null,
       extractingTarget: null,
       uploadedFiles: {},
       lastUpdatedAt: null,
@@ -283,6 +293,65 @@ class AnalysisStore {
         },
       });
     }
+  };
+
+  enhanceResume = async (): Promise<void> => {
+    this.enhanceController?.abort();
+    const controller = new AbortController();
+    this.enhanceController = controller;
+
+    this.setState({ isEnhancing: true, error: null });
+
+    try {
+      const result = await atsClient.enhance(
+        {
+          resumeText: this.state.resumeText,
+          jobDescription: this.state.jobDescription,
+          role: this.state.role,
+        },
+        controller.signal,
+      );
+      this.setState({ isEnhancing: false, enhanceResult: result, error: null });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      if (err instanceof ATSClientError) {
+        this.setState({
+          isEnhancing: false,
+          error: { code: err.code, message: err.message, details: err.details },
+        });
+        return;
+      }
+      this.setState({
+        isEnhancing: false,
+        error: {
+          code: 'NETWORK_ERROR',
+          message: 'Unable to reach the Go ATS rewrite server.',
+          details: err instanceof Error ? err.message : String(err),
+        },
+      });
+    }
+  };
+
+  /** Replace the working resume with the adopted rewrite and re-score it. */
+  adoptRewrite = async (): Promise<void> => {
+    const result = this.state.enhanceResult;
+    if (!result || !result.improved) {
+      return;
+    }
+    this.setState({
+      resumeText: result.rewrittenResume,
+      enhanceResult: null,
+      uploadedFiles: { ...this.state.uploadedFiles, resume: undefined },
+      error: null,
+    });
+    await this.runAnalysis();
+  };
+
+  dismissEnhance = (): void => {
+    this.enhanceController?.abort();
+    this.setState({ enhanceResult: null, isEnhancing: false });
   };
 }
 

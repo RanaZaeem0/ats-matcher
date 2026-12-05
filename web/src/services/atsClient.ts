@@ -1,4 +1,10 @@
-import type { AnalyzeRequest, APIErrorPayload, ATSReport } from '../types/ats';
+import type {
+  AnalyzeRequest,
+  APIErrorPayload,
+  ATSReport,
+  EnhanceRequest,
+  EnhanceResponse,
+} from '../types/ats';
 
 export class ATSClientError extends Error {
   readonly code: string;
@@ -20,13 +26,28 @@ export class ATSClientError extends Error {
  */
 export class ATSClient {
   private readonly endpoint: string;
+  private readonly enhanceEndpoint: string;
 
-  constructor(endpoint = '/api/analyze') {
+  constructor(endpoint = '/api/analyze', enhanceEndpoint = '/api/enhance') {
     this.endpoint = endpoint;
+    this.enhanceEndpoint = enhanceEndpoint;
   }
 
   async analyze(payload: AnalyzeRequest, signal?: AbortSignal): Promise<ATSReport> {
-    const response = await fetch(this.endpoint, {
+    return this.postJSON<ATSReport>(this.endpoint, payload, 'Analysis', signal);
+  }
+
+  async enhance(payload: EnhanceRequest, signal?: AbortSignal): Promise<EnhanceResponse> {
+    return this.postJSON<EnhanceResponse>(this.enhanceEndpoint, payload, 'Resume rewrite', signal);
+  }
+
+  private async postJSON<T>(
+    endpoint: string,
+    payload: unknown,
+    action: string,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -43,12 +64,12 @@ export class ATSClient {
         // Fallback if proxy or server returned non-JSON error body
       }
       const code = parsed?.error?.code ?? 'HTTP_ERROR';
-      const message = parsed?.error?.message ?? `Analysis failed with status ${response.status}`;
+      const message = parsed?.error?.message ?? `${action} failed with status ${response.status}`;
       const details = parsed?.error?.details;
       throw new ATSClientError(code, message, response.status, details);
     }
 
-    return (await response.json()) as ATSReport;
+    return (await response.json()) as T;
   }
 
   async health(signal?: AbortSignal): Promise<{ status: string; rules: string[] }> {

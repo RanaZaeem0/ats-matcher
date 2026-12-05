@@ -1,4 +1,4 @@
-package handler
+package apitest
 
 import (
 	"bytes"
@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	handler "ats-matcher/api"
 	"ats-matcher/pkg/model"
 )
 
@@ -15,7 +16,7 @@ func TestHandler_HealthAndAnalyzeValidation(t *testing.T) {
 	t.Run("GET health check", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/api/analyze", nil)
 		rec := httptest.NewRecorder()
-		Handler(rec, req)
+		handler.Handler(rec, req)
 
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status = %d, want 200", rec.Code)
@@ -44,7 +45,7 @@ B.S. Computer Science`,
 		req := httptest.NewRequest(http.MethodPost, "/api/analyze", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		rec := httptest.NewRecorder()
-		Handler(rec, req)
+		handler.Handler(rec, req)
 
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status = %d, want 200; body=%s", rec.Code, rec.Body.String())
@@ -77,7 +78,7 @@ B.S. Computer Science`,
 			t.Run(tc.name, func(t *testing.T) {
 				req := httptest.NewRequest(http.MethodPost, "/api/analyze", strings.NewReader(tc.body))
 				rec := httptest.NewRecorder()
-				Handler(rec, req)
+				handler.Handler(rec, req)
 
 				if rec.Code != http.StatusBadRequest {
 					t.Fatalf("status = %d, want 400; body=%s", rec.Code, rec.Body.String())
