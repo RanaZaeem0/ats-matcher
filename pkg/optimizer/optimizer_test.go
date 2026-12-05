@@ -32,9 +32,8 @@ type fakeCompleter struct {
 	err        error
 }
 
-func (f *fakeCompleter) Configured() bool     { return f.configured }
-func (f *fakeCompleter) Model() string        { return "fake/model" }
-func (f *fakeCompleter) ProviderName() string { return "fake" }
+func (f *fakeCompleter) Configured() bool { return f.configured }
+func (f *fakeCompleter) Model() string    { return "fake/model" }
 
 func (f *fakeCompleter) Complete(ctx context.Context, _, _ string) (string, error) {
 	if f.err != nil {

@@ -52,7 +52,8 @@ func TestEnhanceHandler_Validation(t *testing.T) {
 }
 
 func TestEnhanceHandler_NotConfigured(t *testing.T) {
-	t.Setenv("COMMAND_CODE_API_KEY", "")
+	t.Setenv("GEMINI_API_KEY", "")
+	t.Setenv("GOOGLE_API_KEY", "")
 
 	body := `{"resumeText":"Go kubernetes backend engineer with docker experience and rest apis","jobDescription":"Looking for a Backend Engineer skilled in Go, Kubernetes, Docker","role":"SoftwareEngineering"}`
 	req := httptest.NewRequest(http.MethodPost, "/api/enhance", strings.NewReader(body))

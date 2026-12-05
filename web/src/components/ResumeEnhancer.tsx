@@ -136,7 +136,7 @@ export function ResumeEnhancer() {
     );
   }
 
-  const { originalScore, bestScore, improved, targetReached, targetScore, attempts, model, provider } =
+  const { originalScore, bestScore, improved, targetReached, targetScore, attempts, model } =
     enhanceResult;
   const delta = bestScore - originalScore;
 
@@ -154,7 +154,7 @@ export function ResumeEnhancer() {
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-              {provider} · {model}
+              {model}
             </span>
             <span aria-hidden="true">•</span>
             <span>{attempts.length} draft(s) scored</span>

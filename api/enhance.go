@@ -25,7 +25,6 @@ func EnhanceHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"status":        "ok",
 			"service":       "ats-matcher-enhancer",
-			"provider":      client.ProviderName(),
 			"model":         client.Model(),
 			"configured":    client.Configured(),
 			"endpoint":      "POST /api/enhance",
@@ -62,7 +61,7 @@ func handleEnhance(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, &model.AppError{
 			Code:       "LLM_NOT_CONFIGURED",
 			Message:    "Resume rewriting is not configured.",
-			Details:    "Set COMMAND_CODE_API_KEY in the environment (.env locally, project env on Vercel).",
+			Details:    "Set GEMINI_API_KEY in the environment (.env locally, project env on Vercel).",
 			StatusCode: http.StatusServiceUnavailable,
 			Err:        llm.ErrNotConfigured,
 		})

@@ -214,29 +214,22 @@ sequenceDiagram
 
 ## 7. Running Locally & Testing
 
-### Configure the LLM provider
+### Configure the Gemini API key
 
-`POST /api/enhance` rewrites the resume with an OpenAI-compatible chat API. Two providers are
-supported, selected from the environment — never commit keys:
-
-| Provider | Key variable | Default model | Notes |
-| :--- | :--- | :--- | :--- |
-| **Gemini** (default when a Gemini key is set) | `GEMINI_API_KEY` | `gemini-3.6-flash` | Uses `https://generativelanguage.googleapis.com/v1beta/openai`. Works with Google AI Studio keys (`AQ.…` / `AIza…`). |
-| Command Code Provider API | `COMMAND_CODE_API_KEY` | `deepseek/deepseek-v4.1-flash` | Needs plan credits; the Go plan without credits returns `403 upgrade_required`. |
+`POST /api/enhance` rewrites the resume using Gemini via its OpenAI-compatible endpoint
+(`https://generativelanguage.googleapis.com/v1beta/openai`). Never commit keys:
 
 ```bash
 cp .env.example .env
 # then set GEMINI_API_KEY=... in .env
 ```
 
-- `GEMINI_API_KEY` wins; otherwise `COMMAND_CODE_API_KEY` is used, and an `AQ.`/`AIza` prefixed
-  Command Code value is auto-detected as Gemini.
-- Force a provider with `LLM_PROVIDER=gemini|commandcode`; override the model with
-  `GEMINI_MODEL` / `COMMAND_CODE_MODEL`.
+- Override the model with `GEMINI_MODEL` (default `gemini-3.6-flash`) and the endpoint with
+  `GEMINI_API_BASE_URL`.
 - Placeholder-looking values (e.g. `AIzaSyYourActualKeyHere`) are ignored rather than sent,
   so a stale exported variable cannot silently break rewriting.
 - Locally, `cmd/server` loads `.env` (file values win over inherited shell values).
-  On Vercel, set the same variables under **Project → Settings → Environment Variables**.
+  On Vercel, set `GEMINI_API_KEY` under **Project → Settings → Environment Variables**.
 
 ### Backend Unit & Concurrency Race Tests
 ```bash

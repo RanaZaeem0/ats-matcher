@@ -87,7 +87,6 @@ export interface EnhanceResponse {
   targetReached: boolean;
   iterations: number;
   model: string;
-  provider: string;
   rewrittenResume: string;
   remainingSkills: string[];
   remainingKeywords: string[];

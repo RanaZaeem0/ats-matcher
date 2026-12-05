@@ -42,7 +42,6 @@ type Optimizer struct {
 type Completer interface {
 	Configured() bool
 	Model() string
-	ProviderName() string
 	Complete(ctx context.Context, system, user string) (string, error)
 }
 
@@ -83,7 +82,6 @@ func (o *Optimizer) Enhance(ctx context.Context, req model.EnhanceRequest) (mode
 		BestGrade:         original.Grade,
 		TargetScore:       target,
 		Model:             o.client.Model(),
-		Provider:          o.client.ProviderName(),
 		RewrittenResume:   req.ResumeText,
 		Original:          original,
 		Best:              original,

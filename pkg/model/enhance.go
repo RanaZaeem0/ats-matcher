@@ -30,7 +30,6 @@ type EnhanceResponse struct {
 	TargetReached     bool             `json:"targetReached"`
 	Iterations        int              `json:"iterations"`
 	Model             string           `json:"model"`
-	Provider          string           `json:"provider"`
 	RewrittenResume   string           `json:"rewrittenResume"`
 	RemainingSkills   []string         `json:"remainingSkills"`
 	RemainingKeywords []string         `json:"remainingKeywords"`
